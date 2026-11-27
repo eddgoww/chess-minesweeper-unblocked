@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Chess</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+</head>
+<body>
+
+<h1>Chess vs Computer</h1>
+
+<select id="difficulty">
+    <option value="baby">Baby</option>
+    <option value="easy">Easy</option>
+    <option value="medium">Medium</option>
+    <option value="hard">Hard</option>
+    <option value="impossible">Impossible</option>
+</select>
+
+<button onclick="undoMove()">
+Undo Move
+</button>
+
+<div id="status"></div>
+
+<script>
+const game = new Chess();
+
+let engine =
+    new Worker("stockfish.js");
+
+let searchDepth = 1;
+
+engine.postMessage("uci");
+engine.postMessage("isready");
+
+function setDifficulty(level){
+
+    switch(level){
+
+        case "baby":
+            searchDepth = 1;
+            engine.postMessage(
+                "setoption name Skill Level value 0"
+            );
+            break;
+
+        case "easy":
+            searchDepth = 4;
+            engine.postMessage(
+                "setoption name Skill Level value 5"
+            );
+            break;
+
+        case "medium":
+            searchDepth = 8;
+            engine.postMessage(
+                "setoption name Skill Level value 10"
+            );
+            break;
+
+        case "hard":
+            searchDepth = 12;
+            engine.postMessage(
+                "setoption name Skill Level value 15"
+            );
+            break;
+
+        case "impossible":
+            searchDepth = 18;
+            engine.postMessage(
+                "setoption name Skill Level value 20"
+            );
+            break;
+    }
+}
+
+document.getElementById(
+    "difficulty"
+).addEventListener(
+    "change",
+    function(){
+        setDifficulty(this.value);
+    }
+);
+
+function undoMove(){
+
+    const diff =
+      document.getElementById(
+          "difficulty"
+      ).value;
+
+    if(diff !== "baby"){
+
+        alert(
+          "Undo only works in Baby mode."
+        );
+
+        return;
+    }
+
+    game.undo();
+    game.undo();
+}
+
+function computerMove(){
+
+    engine.postMessage(
+        "position fen " +
+        game.fen()
+    );
+
+    engine.postMessage(
+        "go depth " +
+        searchDepth
+    );
+}
+
+engine.onmessage = function(event){
+
+    const line = event.data;
+
+    if(
+        typeof line === "string" &&
+        line.startsWith("bestmove")
+    ){
+
+        const move =
+            line.split(" ")[1];
+
+        game.move({
+            from:move.substring(0,2),
+            to:move.substring(2,4),
+            promotion:"q"
+        });
+
+        console.log(
+            "Computer played:",
+            move
+        );
+    }
+};
+
+setDifficulty("baby");
+</script>
+
+</body>
+</html>

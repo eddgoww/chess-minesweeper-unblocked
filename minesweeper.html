@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Minesweeper</title>
+<style>
+body{
+    font-family:Arial;
+    text-align:center;
+}
+#board{
+    display:grid;
+    grid-template-columns:repeat(10,40px);
+    justify-content:center;
+}
+.cell{
+    width:40px;
+    height:40px;
+    border:1px solid #aaa;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#ddd;
+    cursor:pointer;
+    font-weight:bold;
+}
+</style>
+</head>
+<body>
+
+<h1>Minesweeper</h1>
+<div id="board"></div>
+
+<script>
+const SIZE = 10;
+const MINES = 15;
+
+const board = [];
+const mines = new Set();
+
+while(mines.size < MINES){
+    mines.add(Math.floor(Math.random()*100));
+}
+
+for(let r=0;r<SIZE;r++){
+    board[r]=[];
+    for(let c=0;c<SIZE;c++){
+        board[r][c]=0;
+    }
+}
+
+for(let pos of mines){
+    const r=Math.floor(pos/SIZE);
+    const c=pos%SIZE;
+    board[r][c]=-1;
+}
+
+for(let r=0;r<SIZE;r++){
+    for(let c=0;c<SIZE;c++){
+
+        if(board[r][c]===-1) continue;
+
+        let count=0;
+
+        for(let dr=-1;dr<=1;dr++){
+            for(let dc=-1;dc<=1;dc++){
+
+                const nr=r+dr;
+                const nc=c+dc;
+
+                if(
+                    nr>=0 &&
+                    nr<SIZE &&
+                    nc>=0 &&
+                    nc<SIZE &&
+                    board[nr][nc]===-1
+                ){
+                    count++;
+                }
+            }
+        }
+
+        board[r][c]=count;
+    }
+}
+
+const boardDiv=document.getElementById("board");
+
+for(let r=0;r<SIZE;r++){
+    for(let c=0;c<SIZE;c++){
+
+        const cell=document.createElement("div");
+
+        cell.className="cell";
+
+        cell.onclick=()=>{
+
+            if(board[r][c]===-1){
+
+                cell.textContent="💣";
+                alert("Game Over");
+
+            }else{
+
+                cell.textContent=
+                    board[r][c]||"";
+            }
+        };
+
+        boardDiv.appendChild(cell);
+    }
+}
+</script>
+
+</body>
+</html>
