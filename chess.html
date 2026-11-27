@@ -26,14 +26,7 @@ Undo Move
 <script>
 const game = new Chess();
 
-let engine = new Worker(
-  "https://cdn.jsdelivr.net/npm/stockfish@16.0.0/src/stockfish.js"
-);
-
 let searchDepth = 1;
-
-engine.postMessage("uci");
-engine.postMessage("isready");
 
 function setDifficulty(level){
 
@@ -105,17 +98,6 @@ function undoMove(){
     game.undo();
 }
 
-function computerMove(){
-
-    engine.postMessage(
-        "position fen " +
-        game.fen()
-    );
-
-    engine.postMessage(
-        "go depth " +
-        searchDepth
-    );
 }
 
 engine.onmessage = function(event){
