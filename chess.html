@@ -26,8 +26,9 @@ Undo Move
 <script>
 const game = new Chess();
 
-let engine =
-    new Worker("stockfish.js");
+let engine = new Worker(
+  "https://cdn.jsdelivr.net/npm/stockfish@16.0.0/src/stockfish.js"
+);
 
 let searchDepth = 1;
 
